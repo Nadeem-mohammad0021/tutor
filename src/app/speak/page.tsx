@@ -1,12 +1,11 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAppContext } from '@/context/AppContext';
 import AudioVisualizer from '@/components/AudioVisualizer';
 import WeeklyReportModal from '@/components/WeeklyReportModal';
 
-// Language Config (same as before)
 // Language Config
 const LANGUAGES = [
   { id: 'english-us', name: 'English (US)', code: 'us', locale: 'en-US', flag: 'us' },
@@ -64,7 +63,8 @@ interface SpeechRecognition extends EventTarget {
   onend: () => void;
 }
 
-const SpeakConversationScreen = () => {
+// Inner component that uses search params
+const SpeakContent = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { state, dispatch } = useAppContext();
@@ -840,6 +840,15 @@ const SpeakConversationScreen = () => {
         </div>
       </div>
     </div>
+  );
+};
+
+// Main component with Suspense wrapper
+const SpeakConversationScreen = () => {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <SpeakContent />
+    </Suspense>
   );
 };
 
